@@ -1,0 +1,184 @@
+<!doctype html>
+<!--
+  goal-template.html — define-goal / goal-to-spec 的 HTML preview 骨架，由 render_goal_html.py 填槽。
+
+  這裡只放固定框架（CSS ＋ header／gate／footer 結構）。內容一律由 render_goal_html.py 從
+  md 機械轉換注入 SECTIONS 槽，**無任何模型生成內容**，勿手填、勿手改產出的 .html
+  （下次 render 會覆蓋）。要改排版就改本檔 CSS 或 slot 外框（獨立改動）。
+
+  Slots：PAGE_TITLE / DOC_TITLE / BADGES / META_LINE / GATE / SECTIONS / FOOTER_NOTE
+  色票與版面刻意保持中性，方便與既有的 spec/doc 預覽頁共用同一套視覺。
+-->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>csv-import-encoding-spec · spec</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+<style>
+:root{
+  --bg:#f5f6f8; --card:#ffffff; --text:#1d232a; --muted:#68737f; --border:#e2e6ea;
+  --accent:#2563eb; --code-bg:#eef1f4; --explain-bg:#f2f6fd; --explain-border:#7ea6e8;
+  --danger:#c0392b; --danger-bg:#fbeeec; --ok:#1e7a4a; --ok-bg:#e9f6ef;
+  --warn:#a05a10; --warn-bg:#fdf1e0;
+  --gate-open-bg:#fdecec; --gate-open-bd:#e5484d; --gate-open-tx:#a92620;
+  --gate-clear-bg:#e9f6ef; --gate-clear-bd:#2f9e63; --gate-clear-tx:#1e7a4a;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#14171b; --card:#1d2126; --text:#e6e9ec; --muted:#98a3ad; --border:#31383f;
+    --accent:#6ea8ff; --code-bg:#272d34; --explain-bg:#1e2634; --explain-border:#3f66a8;
+    --danger:#ff8a80; --danger-bg:#3a2325; --ok:#69d29a; --ok-bg:#1d3328;
+    --warn:#f5bc7a; --warn-bg:#43301a;
+    --gate-open-bg:#3a2325; --gate-open-bd:#c74a4a; --gate-open-tx:#ff9b93;
+    --gate-clear-bg:#1d3328; --gate-clear-bd:#2f9e63; --gate-clear-tx:#69d29a;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:15px/1.75 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;}
+.wrap{max-width:880px;margin:0 auto;padding:32px 20px 64px}
+header h1{font-size:22px;margin:0 0 10px;word-break:break-all}
+.badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12.5px;font-weight:600;
+  border:1px solid var(--border);background:var(--card)}
+.badge a{color:inherit;text-decoration:none}
+.st-draft{background:#e8eaed;color:#3c4043;border-color:transparent}
+.st-final{background:#dbe7fd;color:#1a4fb4;border-color:transparent}
+.st-done{background:#d9f2e3;color:#1e7a4a;border-color:transparent}
+.st-drop{background:#e8eaed;color:#8a8f95;border-color:transparent;text-decoration:line-through}
+.badge-ticket{background:#eadcfb;color:#6a30a8;border-color:transparent}
+.badge-prog{background:var(--code-bg);color:var(--muted);border-color:transparent}
+.badge-tooln{background:var(--warn-bg);color:var(--warn);border-color:transparent}
+.badge-warnn{background:var(--danger-bg);color:var(--danger);border-color:transparent}
+@media (prefers-color-scheme: dark){
+  .st-draft{background:#3a3f45;color:#d5d9dd}.st-final{background:#23364f;color:#9ec2ff}
+  .st-done{background:#1d3a29;color:#8fdcae}.st-drop{background:#2b3037;color:#7c848c}
+  .badge-ticket{background:#37294c;color:#cfaef5}
+}
+.meta{color:var(--muted);font-size:13px}
+.gate{margin:18px 0 26px;padding:12px 16px;border-radius:10px;font-weight:700;border:1.5px solid}
+.gate-open{background:var(--gate-open-bg);border-color:var(--gate-open-bd);color:var(--gate-open-tx)}
+.gate-clear{background:var(--gate-clear-bg);border-color:var(--gate-clear-bd);color:var(--gate-clear-tx)}
+.gate .sub{display:block;font-weight:400;font-size:13px;margin-top:2px}
+.fields{background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:10px 20px;margin-bottom:18px}
+.fields dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 18px;margin:8px 0}
+.fields dt{color:var(--muted);font-size:13px;white-space:nowrap}
+.fields dd{margin:0;font-size:14px;word-break:break-all}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:20px 24px;margin-bottom:18px}
+section.card.callout{background:var(--explain-bg);border-left:3px solid var(--explain-border)}
+section.card.manual{background:var(--warn-bg);border-color:transparent}
+h2{font-size:16.5px;margin:0 0 12px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sec-no{color:var(--accent);font-size:13px;font-weight:800}
+h3{font-size:14px;margin:16px 0 6px}
+h4{font-size:13.5px;margin:12px 0 4px;color:var(--muted)}
+p{margin:8px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:4px 0}
+blockquote{margin:10px 0;padding:8px 14px;border-left:3px solid var(--explain-border);
+  background:var(--explain-bg);border-radius:0 8px 8px 0;font-size:13.5px}
+code{background:var(--code-bg);padding:1.5px 6px;border-radius:5px;
+  font:12.5px/1.6 ui-monospace,"SF Mono",Menlo,monospace;word-break:break-all}
+pre{background:var(--code-bg);border-radius:8px;padding:12px 14px;overflow-x:auto;margin:10px 0}
+pre code{background:none;padding:0;white-space:pre;word-break:normal}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--border);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--code-bg);font-weight:700;white-space:nowrap}
+ul.checklist{list-style:none;padding-left:4px}
+ul.checklist li{padding-left:26px;position:relative}
+ul.checklist li::before{position:absolute;left:0;font-weight:800}
+ul.checklist li.todo::before{content:"☐";color:var(--danger)}
+ul.checklist li.done::before{content:"✓";color:var(--ok)}
+.badge-tool{color:var(--warn);font-weight:700}
+.badge-warn{color:var(--danger);font-weight:700}
+.handoff{position:relative}
+.handoff pre{border:1.5px dashed var(--accent);background:var(--card)}
+button.copy{margin-left:auto;font:600 12px/1 inherit;padding:5px 12px;border-radius:99px;
+  border:1px solid var(--border);background:var(--code-bg);color:var(--text);cursor:pointer}
+button.copy:hover{border-color:var(--accent);color:var(--accent)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:28px}
+@media print{
+  body{background:#fff}
+  .wrap{max-width:none;padding:0}
+  section.card{break-inside:avoid;box-shadow:none}
+  button.copy{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>csv-import-encoding-spec</h1>
+  <div class="badges">
+    <span class="badge badge-prog">驗收準則 0/4</span>
+    <span class="badge badge-tooln">🔧 需補測試 ×2</span>
+    <span class="badge badge-warnn">⚠️ 需人工判定 ×3</span>
+    <span class="badge">spec</span>
+  </div>
+  <div class="meta">由 <code>csv-import-encoding-spec.md</code> 經 <code>render_goal_html.py</code> 再生 · 2026-08-19 17:34</div>
+</header>
+
+<div class="gate gate-clear">未決爭點：無 — 可產出交棒指令<span class="sub">全部爭點已定案，執行 agent 不會需要自行猜測。</span></div>
+
+<section class="card callout"><h2>給執行 agent 的指示</h2>
+<p>先讀：<code>importer/reader.py</code>、<code>tests/test_reader.py</code>、專案根的 <code>README.md</code> 與 <code>CLAUDE.md</code>。做：讓 CSV 匯入支援 BIG5。逐條滿足下方驗收準則。 完成後回填 <code>&lt;goals 根&gt;/csv-import-encoding.md</code>：勾選已達成的驗收準則、把〈狀態〉改成「已完成」。 push 與開 PR 不在範圍。<span class="badge-warn">⚠️</span> 標記項需人工判定，不得自行宣告達成；<span class="badge-tool">🔧</span> 標記項本輪不補測試，實作照做，不要為它自行擴充測試範圍。 在 <code>/goal</code> 之下執行：不要停下來問使用者，照本檔已定的決定做完，疑問寫進最後回報。 一般執行（沒有 <code>/goal</code>）：遇到卡住停下來問使用者。</p>
+</section>
+
+<section class="card"><h2>目標</h2>
+<p>匯入 BIG5 編碼的 CSV 時不再整欄變亂碼，且不影響現有 UTF-8 檔案。（票號：PROJ-231）</p>
+</section>
+
+<section class="card"><h2>驗收準則</h2>
+<ul class="checklist"><li class="todo">匯入 BIG5 檔案後中文欄位與原檔一致（逐字稿可見）</li><li class="todo">既有 UTF-8 檔案匯入結果不變（逐字稿可見）</li><li class="todo">偵測失敗時回傳可讀錯誤訊息、非 stack trace（逐字稿不可見）<span class="badge-tool">🔧</span> 本輪不補測試</li><li class="todo">錯誤訊息對非工程使用者看得懂 <span class="badge-warn">⚠️</span> 需人工判定</li></ul>
+</section>
+
+<section class="card"><h2>實作方案</h2>
+<p>改 <code>importer/reader.py</code> 的 <code>read_csv()</code>，順序如下：</p>
+<ol><li>讀進 bytes，先看 BOM</li><li>無 BOM 就依序試 <code>utf-8</code> → <code>big5</code>，第一個不拋例外的勝出</li><li>兩者皆失敗時拋 <code>ImportEncodingError</code>，訊息帶檔名與下一步建議</li><li>補測試：<code>tests/test_reader.py</code> 加 BIG5 與 UTF-8 回歸兩個 case</li></ol>
+<table><thead><tr><th>檔案</th><th>動作</th></tr></thead><tbody><tr><td><code>importer/reader.py</code></td><td>新增 <code>_detect_encoding()</code>，<code>read_csv()</code> 改用它</td></tr><tr><td><code>importer/errors.py</code></td><td>新增 <code>ImportEncodingError</code></td></tr><tr><td><code>tests/test_reader.py</code></td><td>BIG5 ／ UTF-8 回歸 兩個 case</td></tr></tbody></table>
+<p>自我展示步驟（讓「UTF-8 不變」這條在逐字稿看得見）：</p>
+<pre><code>pytest -q tests/test_reader.py -k "encoding or utf8"</code></pre>
+</section>
+
+<section class="card"><h2>已排除的做法與理由</h2>
+<ul><li>引入 <code>chardet</code> 自動偵測：新增第三方相依要走套件審查，成本高於收益；前提：若之後需要支援三種以上編碼，回來重看</li><li>讓使用者在上傳畫面手選編碼：把偵測成本轉嫁給使用者，而多數人不知道自己的檔案是什麼編碼；前提：若偵測誤判率實測超過 5%，回來重看</li></ul>
+</section>
+
+<section class="card"><h2>未決爭點</h2>
+<p>無</p>
+</section>
+
+<section class="card"><h2>Non-goals</h2>
+<ul><li>不處理 UTF-16 與 Shift-JIS</li><li>不改匯出端編碼</li><li>偵測失敗的錯誤訊息本輪不補測試：該路徑只在使用者上傳壞檔時觸發，壞了下次一定會被回報，不會沒有人發現</li></ul>
+</section>
+
+<section class="card manual"><h2>人工驗收清單（<span class="badge-warn">⚠️</span> 項，Agent 做不完的最後一哩）</h2>
+<ul class="checklist"><li class="todo">錯誤訊息可讀性：上傳一個 UTF-16 檔，看畫面跳出來的訊息，確認非工程背景的人看得懂下一步該做什麼</li></ul>
+</section>
+
+<section class="card"><h2>交棒指令（給使用者複製用，不是給執行 agent 的指示）<button class="copy" data-target="handoff" type="button">複製</button></h2>
+<div class="handoff" id="handoff"><p>本次任務依 &lt;spec 絕對路徑&gt; 執行：先完整讀過該檔，照〈給執行 agent 的指示〉做，逐條滿足其中全部驗收準則。下列證據只是收工門檻，不是任務範圍。 完成前必須在對話中展示以下全部證據：</p>
+<ol><li>已執行 <code>pytest -q tests/test_reader.py -k "encoding or utf8"</code> 並貼出輸出，BIG5 與 UTF-8 回歸兩個 case 皆 PASS</li><li>已貼出 <code>_detect_encoding()</code> 的完整實作，且其中沒有引入任何第三方套件</li></ol>
+<p>完成後回填 &lt;目標檔絕對路徑&gt;：勾選已達成的驗收準則、狀態改為「已完成」。 未展示者一律視為未完成。</p></div>
+</section>
+
+<footer>本頁由 <code>csv-import-encoding-spec.md</code> 自動再生——請勿手改；內容修訂請改 md 後重跑 <code>render_goal_html.py</code>。</footer>
+
+</div>
+<script>
+document.querySelectorAll("button.copy").forEach(function(b){
+  b.addEventListener("click", function(){
+    var el = document.getElementById(b.dataset.target);
+    if (!el) return;
+    navigator.clipboard.writeText(el.innerText).then(function(){
+      var old = b.textContent; b.textContent = "已複製";
+      setTimeout(function(){ b.textContent = old; }, 1500);
+    });
+  });
+});
+</script>
+</body>
+</html>
