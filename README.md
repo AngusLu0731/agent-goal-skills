@@ -1,4 +1,4 @@
-# goal-to-spec
+# agent-goal-skills
 
 > 兩支給 [Claude Code](https://claude.com/claude-code) 用的 skill：動手前把長任務的**目標**問清楚，再把目標**對打**成執行 agent 照做就能收工的 spec。附一支零相依的 md → HTML 再生器。
 >
@@ -19,8 +19,8 @@
 ## 安裝
 
 ```sh
-git clone https://github.com/AngusLu0731/goal-to-spec.git
-cd goal-to-spec
+git clone https://github.com/AngusLu0731/agent-goal-skills.git
+cd agent-goal-skills
 cp -r define-goal goal-to-spec ~/.claude/skills/
 cp -r goal-render ~/.claude/goal-render      # HTML 再生器（選配，但兩支 skill 都會找它）
 ```
