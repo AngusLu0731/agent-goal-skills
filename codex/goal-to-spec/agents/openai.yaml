@@ -1,0 +1,6 @@
+interface:
+  display_name: "Goal to Spec"
+  short_description: "Turn finalized goals into adversarially reviewed specs"
+  default_prompt: "Use $goal-to-spec to turn my finalized goal file into an adversarially reviewed implementation spec."
+policy:
+  allow_implicit_invocation: false

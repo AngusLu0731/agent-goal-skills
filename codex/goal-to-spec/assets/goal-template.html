@@ -1,0 +1,141 @@
+<!doctype html>
+<!--
+  goal-template.html — define-goal / goal-to-spec 的 HTML preview 骨架，由 render_goal_html.py 填槽。
+
+  這裡只放固定框架（CSS ＋ header／gate／footer 結構）。內容一律由 render_goal_html.py 從
+  md 機械轉換注入 SECTIONS 槽，**無任何模型生成內容**，勿手填、勿手改產出的 .html
+  （下次 render 會覆蓋）。要改排版就改本檔 CSS 或 slot 外框（獨立改動）。
+
+  Slots：PAGE_TITLE / DOC_TITLE / BADGES / META_LINE / GATE / SECTIONS / FOOTER_NOTE
+  色票與版面刻意保持中性，方便與既有的 spec/doc 預覽頁共用同一套視覺。
+-->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{PAGE_TITLE}}</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+<style>
+:root{
+  --bg:#f5f6f8; --card:#ffffff; --text:#1d232a; --muted:#68737f; --border:#e2e6ea;
+  --accent:#2563eb; --code-bg:#eef1f4; --explain-bg:#f2f6fd; --explain-border:#7ea6e8;
+  --danger:#c0392b; --danger-bg:#fbeeec; --ok:#1e7a4a; --ok-bg:#e9f6ef;
+  --warn:#a05a10; --warn-bg:#fdf1e0;
+  --gate-open-bg:#fdecec; --gate-open-bd:#e5484d; --gate-open-tx:#a92620;
+  --gate-clear-bg:#e9f6ef; --gate-clear-bd:#2f9e63; --gate-clear-tx:#1e7a4a;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#14171b; --card:#1d2126; --text:#e6e9ec; --muted:#98a3ad; --border:#31383f;
+    --accent:#6ea8ff; --code-bg:#272d34; --explain-bg:#1e2634; --explain-border:#3f66a8;
+    --danger:#ff8a80; --danger-bg:#3a2325; --ok:#69d29a; --ok-bg:#1d3328;
+    --warn:#f5bc7a; --warn-bg:#43301a;
+    --gate-open-bg:#3a2325; --gate-open-bd:#c74a4a; --gate-open-tx:#ff9b93;
+    --gate-clear-bg:#1d3328; --gate-clear-bd:#2f9e63; --gate-clear-tx:#69d29a;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:15px/1.75 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;}
+.wrap{max-width:880px;margin:0 auto;padding:32px 20px 64px}
+header h1{font-size:22px;margin:0 0 10px;word-break:break-all}
+.badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12.5px;font-weight:600;
+  border:1px solid var(--border);background:var(--card)}
+.badge a{color:inherit;text-decoration:none}
+.st-draft{background:#e8eaed;color:#3c4043;border-color:transparent}
+.st-final{background:#dbe7fd;color:#1a4fb4;border-color:transparent}
+.st-done{background:#d9f2e3;color:#1e7a4a;border-color:transparent}
+.st-drop{background:#e8eaed;color:#8a8f95;border-color:transparent;text-decoration:line-through}
+.badge-ticket{background:#eadcfb;color:#6a30a8;border-color:transparent}
+.badge-prog{background:var(--code-bg);color:var(--muted);border-color:transparent}
+.badge-tooln{background:var(--warn-bg);color:var(--warn);border-color:transparent}
+.badge-warnn{background:var(--danger-bg);color:var(--danger);border-color:transparent}
+@media (prefers-color-scheme: dark){
+  .st-draft{background:#3a3f45;color:#d5d9dd}.st-final{background:#23364f;color:#9ec2ff}
+  .st-done{background:#1d3a29;color:#8fdcae}.st-drop{background:#2b3037;color:#7c848c}
+  .badge-ticket{background:#37294c;color:#cfaef5}
+}
+.meta{color:var(--muted);font-size:13px}
+.gate{margin:18px 0 26px;padding:12px 16px;border-radius:10px;font-weight:700;border:1.5px solid}
+.gate-open{background:var(--gate-open-bg);border-color:var(--gate-open-bd);color:var(--gate-open-tx)}
+.gate-clear{background:var(--gate-clear-bg);border-color:var(--gate-clear-bd);color:var(--gate-clear-tx)}
+.gate .sub{display:block;font-weight:400;font-size:13px;margin-top:2px}
+.fields{background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:10px 20px;margin-bottom:18px}
+.fields dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 18px;margin:8px 0}
+.fields dt{color:var(--muted);font-size:13px;white-space:nowrap}
+.fields dd{margin:0;font-size:14px;word-break:break-all}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:20px 24px;margin-bottom:18px}
+section.card.callout{background:var(--explain-bg);border-left:3px solid var(--explain-border)}
+section.card.manual{background:var(--warn-bg);border-color:transparent}
+h2{font-size:16.5px;margin:0 0 12px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sec-no{color:var(--accent);font-size:13px;font-weight:800}
+h3{font-size:14px;margin:16px 0 6px}
+h4{font-size:13.5px;margin:12px 0 4px;color:var(--muted)}
+p{margin:8px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:4px 0}
+blockquote{margin:10px 0;padding:8px 14px;border-left:3px solid var(--explain-border);
+  background:var(--explain-bg);border-radius:0 8px 8px 0;font-size:13.5px}
+code{background:var(--code-bg);padding:1.5px 6px;border-radius:5px;
+  font:12.5px/1.6 ui-monospace,"SF Mono",Menlo,monospace;word-break:break-all}
+pre{background:var(--code-bg);border-radius:8px;padding:12px 14px;overflow-x:auto;margin:10px 0}
+pre code{background:none;padding:0;white-space:pre;word-break:normal}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--border);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--code-bg);font-weight:700;white-space:nowrap}
+ul.checklist{list-style:none;padding-left:4px}
+ul.checklist li{padding-left:26px;position:relative}
+ul.checklist li::before{position:absolute;left:0;font-weight:800}
+ul.checklist li.todo::before{content:"☐";color:var(--danger)}
+ul.checklist li.done::before{content:"✓";color:var(--ok)}
+.badge-tool{color:var(--warn);font-weight:700}
+.badge-warn{color:var(--danger);font-weight:700}
+.handoff{position:relative}
+.handoff pre{border:1.5px dashed var(--accent);background:var(--card)}
+button.copy{margin-left:auto;font:600 12px/1 inherit;padding:5px 12px;border-radius:99px;
+  border:1px solid var(--border);background:var(--code-bg);color:var(--text);cursor:pointer}
+button.copy:hover{border-color:var(--accent);color:var(--accent)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:28px}
+@media print{
+  body{background:#fff}
+  .wrap{max-width:none;padding:0}
+  section.card{break-inside:avoid;box-shadow:none}
+  button.copy{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>{{DOC_TITLE}}</h1>
+  <div class="badges">
+{{BADGES}}
+  </div>
+  <div class="meta">{{META_LINE}}</div>
+</header>
+
+{{GATE}}
+
+{{SECTIONS}}
+
+<footer>{{FOOTER_NOTE}}</footer>
+
+</div>
+<script>
+document.querySelectorAll("button.copy").forEach(function(b){
+  b.addEventListener("click", function(){
+    var el = document.getElementById(b.dataset.target);
+    if (!el) return;
+    navigator.clipboard.writeText(el.innerText).then(function(){
+      var old = b.textContent; b.textContent = "已複製";
+      setTimeout(function(){ b.textContent = old; }, 1500);
+    });
+  });
+});
+</script>
+</body>
+</html>

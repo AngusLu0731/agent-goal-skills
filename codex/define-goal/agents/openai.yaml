@@ -1,0 +1,6 @@
+interface:
+  display_name: "Define Goal"
+  short_description: "Clarify long tasks into testable goals before implementation"
+  default_prompt: "Use $define-goal to clarify this task into a falsifiable definition of done before implementation."
+policy:
+  allow_implicit_invocation: false
